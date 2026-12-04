@@ -1,0 +1,297 @@
+=== Stage 1: assemble the analysis table ===
+LSOAs in analysis: 4835
+Covariate summary:
+       imd_score  canopy_per  pop_density  dist_center_km   area_ha
+count   4835.000    4835.000     4835.000        4835.000  4835.000
+mean      21.498      18.188       95.990          12.394    32.544
+std       10.905       9.280       61.458           5.781    62.901
+min        2.326       0.165        1.159           0.347     1.690
+25%       12.446      11.978       52.032           7.559    13.355
+50%       20.375      16.702       83.387          12.261    20.336
+75%       29.597      22.708      128.137          16.654    31.906
+max       64.677      73.608      741.345          30.175  1580.873
+Weights: n = 4835 | mean neighbours = 5.494 | islands = 0
+
+=== Stage 2: baseline OLS (IMD only) ===
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                      y   R-squared:                       0.033
+Model:                            OLS   Adj. R-squared:                  0.033
+Method:                 Least Squares   F-statistic:                     167.0
+Date:                Fri, 04 Dec 2026   Prob (F-statistic):           1.43e-37
+Time:                        19:48:58   Log-Likelihood:                -17550.
+No. Observations:                4835   AIC:                         3.510e+04
+Df Residuals:                    4833   BIC:                         3.512e+04
+Df Model:                           1                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+const         21.5312      0.290     74.218      0.000      20.962      22.100
+imd_score     -0.1555      0.012    -12.921      0.000      -0.179      -0.132
+==============================================================================
+Omnibus:                      985.887   Durbin-Watson:                   1.119
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             2383.592
+Skew:                           1.129   Prob(JB):                         0.00
+Kurtosis:                       5.595   Cond. No.                         53.4
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+Residual Moran's I (baseline): 0.545 p = 0.001
+
+=== Stage 3: multivariate OLS ===
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                      y   R-squared:                       0.132
+Model:                            OLS   Adj. R-squared:                  0.131
+Method:                 Least Squares   F-statistic:                     183.3
+Date:                Fri, 04 Dec 2026   Prob (F-statistic):          1.95e-146
+Time:                        19:48:59   Log-Likelihood:                -17290.
+No. Observations:                4835   AIC:                         3.459e+04
+Df Residuals:                    4830   BIC:                         3.462e+04
+Df Model:                           4                                         
+Covariance Type:            nonrobust                                         
+===================================================================================
+                      coef    std err          t      P>|t|      [0.025      0.975]
+-----------------------------------------------------------------------------------
+const              55.6056      6.259      8.884      0.000      43.335      67.876
+imd_score          -0.0712      0.012     -5.904      0.000      -0.095      -0.048
+log_pop_density    -6.4894      0.852     -7.616      0.000      -8.160      -4.819
+dist_center_km     -0.1093      0.026     -4.128      0.000      -0.161      -0.057
+log_area           -2.0729      0.848     -2.445      0.015      -3.735      -0.411
+==============================================================================
+Omnibus:                      600.888   Durbin-Watson:                   1.121
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             1209.514
+Skew:                           0.778   Prob(JB):                    2.28e-263
+Kurtosis:                       4.892   Cond. No.                     1.38e+03
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+[2] The condition number is large, 1.38e+03. This might indicate that there are
+strong multicollinearity or other numerical problems.
+Residual Moran's I (multivariate): 0.5376 p = 0.001
+
+=== Stage 4: Lagrange multiplier diagnostics (spreg) ===
+REGRESSION RESULTS
+------------------
+
+SUMMARY OF OUTPUT: ORDINARY LEAST SQUARES
+------------------------------------------------------------------------------------
+Data set            :     unknown
+Weights matrix      :     unknown
+Dependent Variable  :  canopy_per                Number of Observations:        4835
+Mean dependent var  :     18.1881                Number of Variables   :           5
+S.D. dependent var  :      9.2799                Degrees of Freedom    :        4830
+R-squared           :      0.1318
+Adjusted R-squared  :      0.1311
+Sum squared residual:      361428                F-statistic           :    183.2842
+Sigma-square        :      74.830                Prob(F-statistic)     :  1.947e-146
+S.E. of regression  :       8.650                Log likelihood        :  -17290.104
+Sigma-square ML     :      74.752                Akaike info criterion :   34590.208
+S.E of regression ML:      8.6460                Schwarz criterion     :   34622.626
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     t-Statistic     Probability
+------------------------------------------------------------------------------------
+            CONSTANT        55.60561         6.25903         8.88405         0.00000
+           imd_score        -0.07124         0.01207        -5.90446         0.00000
+     log_pop_density        -6.48938         0.85206        -7.61606         0.00000
+      dist_center_km        -0.10928         0.02647        -4.12806         0.00004
+            log_area        -2.07295         0.84787        -2.44487         0.01453
+------------------------------------------------------------------------------------
+Warning: Variable(s) ['CONSTANT'] removed for being constant.
+
+REGRESSION DIAGNOSTICS
+MULTICOLLINEARITY CONDITION NUMBER         133.554
+
+TEST ON NORMALITY OF ERRORS
+TEST                             DF        VALUE           PROB
+Jarque-Bera                       2       1209.514           0.0000
+
+DIAGNOSTICS FOR HETEROSKEDASTICITY
+RANDOM COEFFICIENTS
+TEST                             DF        VALUE           PROB
+Breusch-Pagan test                4        773.618           0.0000
+Koenker-Bassett test              4        397.520           0.0000
+
+DIAGNOSTICS FOR SPATIAL DEPENDENCE
+- SARERR -
+TEST                              DF       VALUE           PROB
+Lagrange Multiplier (lag)         1       3579.107           0.0000
+Robust LM (lag)                   1         31.512           0.0000
+Lagrange Multiplier (error)       1       3697.189           0.0000
+Robust LM (error)                 1        149.594           0.0000
+Lagrange Multiplier (SARMA)       2       3728.701           0.0000
+
+- Spatial Durbin -
+TEST                              DF       VALUE           PROB
+LM test for WX                    4         38.874           0.0000
+Robust LM WX test                 4        156.956           0.0000
+Lagrange Multiplier (lag)         1       3579.107           0.0000
+Robust LM Lag - SDM               1       3697.189           0.0000
+Joint test for SDM                5       3736.063           0.0000
+================================ END OF REPORT =====================================
+LM diagnostics: {'lm_lag': 3579.107, 'lm_lag_prob': 0.0, 'lm_error': 3697.1894, 'lm_error_prob': 0.0, 'rlm_lag': 31.5118, 'rlm_lag_prob': 0.0, 'rlm_error': 149.5942, 'rlm_error_prob': 0.0}
+
+=== Stage 5: spatial lag and spatial error models ===
+REGRESSION RESULTS
+------------------
+
+SUMMARY OF OUTPUT: MAXIMUM LIKELIHOOD SPATIAL LAG (METHOD = FULL)
+------------------------------------------------------------------------------------
+Data set            :     unknown
+Weights matrix      :     unknown
+Dependent Variable  :  canopy_per                Number of Observations:        4835
+Mean dependent var  :     18.1881                Number of Variables   :           6
+S.D. dependent var  :      9.2799                Degrees of Freedom    :        4829
+Pseudo R-squared    :      0.5735
+Spatial Pseudo R-squared:  0.1179
+Log likelihood      : -15970.3154
+Sigma-square ML     :     37.9370                Akaike info criterion :   31952.631
+S.E of regression   :      6.1593                Schwarz criterion     :   31991.533
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     z-Statistic     Probability
+------------------------------------------------------------------------------------
+            CONSTANT        31.03979         4.50221         6.89434         0.00000
+           imd_score        -0.00606         0.00864        -0.70185         0.48277
+     log_pop_density        -4.46307         0.61071        -7.30799         0.00000
+      dist_center_km        -0.14658         0.01885        -7.77660         0.00000
+            log_area        -1.63331         0.60473        -2.70091         0.00692
+        W_canopy_per         0.73325         0.01140        64.32617         0.00000
+------------------------------------------------------------------------------------
+Warning: Variable(s) ['CONSTANT'] removed for being constant.
+
+SPATIAL LAG MODEL IMPACTS
+Impacts computed using the 'simple' method.
+            Variable         Direct        Indirect          Total
+           imd_score        -0.0061         -0.0167         -0.0227
+     log_pop_density        -4.4631        -12.2682        -16.7313
+      dist_center_km        -0.1466         -0.4029         -0.5495
+            log_area        -1.6333         -4.4897         -6.1230
+================================ END OF REPORT =====================================
+REGRESSION RESULTS
+------------------
+
+SUMMARY OF OUTPUT: ML SPATIAL ERROR (METHOD = full)
+------------------------------------------------------------------------------------
+Data set            :     unknown
+Weights matrix      :     unknown
+Dependent Variable  :  canopy_per                Number of Observations:        4835
+Mean dependent var  :     18.1881                Number of Variables   :           5
+S.D. dependent var  :      9.2799                Degrees of Freedom    :        4830
+Pseudo R-squared    :      0.1266
+Log likelihood      : -15972.5658
+Sigma-square ML     :     37.6974                Akaike info criterion :   31955.132
+S.E of regression   :      6.1398                Schwarz criterion     :   31987.550
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     z-Statistic     Probability
+------------------------------------------------------------------------------------
+            CONSTANT        53.59811         4.87838        10.98687         0.00000
+           imd_score        -0.03046         0.01244        -2.44925         0.01432
+     log_pop_density        -6.05958         0.65502        -9.25103         0.00000
+      dist_center_km         0.00949         0.06153         0.15426         0.87741
+            log_area        -2.75758         0.63970        -4.31075         0.00002
+              lambda         0.74837         0.01169        63.99873         0.00000
+------------------------------------------------------------------------------------
+Warning: Variable(s) ['CONSTANT'] removed for being constant.
+================================ END OF REPORT =====================================
+
+=== Stage 5: spatial lag and spatial error models ===
+REGRESSION RESULTS
+------------------
+
+SUMMARY OF OUTPUT: MAXIMUM LIKELIHOOD SPATIAL LAG (METHOD = FULL)
+------------------------------------------------------------------------------------
+Data set            :     unknown
+Weights matrix      :     unknown
+Dependent Variable  :  canopy_per                Number of Observations:        4835
+Mean dependent var  :     18.1881                Number of Variables   :           6
+S.D. dependent var  :      9.2799                Degrees of Freedom    :        4829
+Pseudo R-squared    :      0.5735
+Spatial Pseudo R-squared:  0.1179
+Log likelihood      : -15970.3154
+Sigma-square ML     :     37.9370                Akaike info criterion :   31952.631
+S.E of regression   :      6.1593                Schwarz criterion     :   31991.533
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     z-Statistic     Probability
+------------------------------------------------------------------------------------
+            CONSTANT        31.03979         4.50221         6.89434         0.00000
+           imd_score        -0.00606         0.00864        -0.70185         0.48277
+     log_pop_density        -4.46307         0.61071        -7.30799         0.00000
+      dist_center_km        -0.14658         0.01885        -7.77660         0.00000
+            log_area        -1.63331         0.60473        -2.70091         0.00692
+        W_canopy_per         0.73325         0.01140        64.32617         0.00000
+------------------------------------------------------------------------------------
+Warning: Variable(s) ['CONSTANT'] removed for being constant.
+
+SPATIAL LAG MODEL IMPACTS
+Impacts computed using the 'simple' method.
+            Variable         Direct        Indirect          Total
+           imd_score        -0.0061         -0.0167         -0.0227
+     log_pop_density        -4.4631        -12.2682        -16.7313
+      dist_center_km        -0.1466         -0.4029         -0.5495
+            log_area        -1.6333         -4.4897         -6.1230
+================================ END OF REPORT =====================================
+REGRESSION RESULTS
+------------------
+
+SUMMARY OF OUTPUT: ML SPATIAL ERROR (METHOD = full)
+------------------------------------------------------------------------------------
+Data set            :     unknown
+Weights matrix      :     unknown
+Dependent Variable  :  canopy_per                Number of Observations:        4835
+Mean dependent var  :     18.1881                Number of Variables   :           5
+S.D. dependent var  :      9.2799                Degrees of Freedom    :        4830
+Pseudo R-squared    :      0.1266
+Log likelihood      : -15972.5658
+Sigma-square ML     :     37.6974                Akaike info criterion :   31955.132
+S.E of regression   :      6.1398                Schwarz criterion     :   31987.550
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     z-Statistic     Probability
+------------------------------------------------------------------------------------
+            CONSTANT        53.59811         4.87838        10.98687         0.00000
+           imd_score        -0.03046         0.01244        -2.44925         0.01432
+     log_pop_density        -6.05958         0.65502        -9.25103         0.00000
+      dist_center_km         0.00949         0.06153         0.15426         0.87741
+            log_area        -2.75758         0.63970        -4.31075         0.00002
+              lambda         0.74837         0.01169        63.99873         0.00000
+------------------------------------------------------------------------------------
+Warning: Variable(s) ['CONSTANT'] removed for being constant.
+================================ END OF REPORT =====================================
+Residual Moran's I (lag): -0.0149 p = 0.038
+Residual Moran's I (error): -0.0295 p = 0.001
+Spatial lag rho: 0.7333
+Spatial error lambda: 0.7484
+
+=== Stage 6: GWR (adaptive bisquare, AICc bandwidth) ===
+Selected bandwidth (number of neighbours): 53.0
+GWR AICc: 31469.49 | R2: 0.7227 | effective parameters: 962.46
+Residual Moran's I (GWR): 0.0763 p = 0.001
+Local IMD coefficient range: -1.1446 to 0.998 | mean: -0.0712 | share negative: 0.6581
+Share of LSOAs with a significant local IMD coefficient: 0.0343 | local R2 median: 0.5054
+
+=== Stage 7: model comparison ===
+                   model    n        k     r2        aic       aicc  resid_moran_i  resid_moran_p   bw
+      OLS baseline (IMD) 4835   2.0000 0.0334 35103.2666 35103.2691         0.5450          0.001  NaN
+        OLS multivariate 4835   5.0000 0.1318 34590.2079 34590.2203         0.5376          0.001  NaN
+    Spatial lag (ML_Lag) 4835   6.0000 0.5735 31952.6307        NaN        -0.0149          0.038  NaN
+Spatial error (ML_Error) 4835   6.0000 0.1266 31955.1316        NaN        -0.0295          0.001  NaN
+ GWR (adaptive bisquare) 4835 962.4642 0.7227        NaN 31469.4895         0.0763          0.001 53.0
+
+IMD coefficient across models:
+           model  imd_coef  imd_se  imd_coef_min  imd_coef_max
+    OLS baseline   -0.1555  0.0120           NaN           NaN
+OLS multivariate   -0.0712  0.0121           NaN           NaN
+     Spatial lag   -0.0061  0.0086           NaN           NaN
+   Spatial error   -0.0305  0.0124           NaN           NaN
+        GWR mean   -0.0712     NaN       -1.1446         0.998
+
+=== Stage 8: figures ===
+
+Done in 0.0 seconds.
